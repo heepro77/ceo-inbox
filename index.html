@@ -392,7 +392,7 @@
     },
     {
       id: 'kkanji-91car',
-      title: '[깐지] 91더4616 기존 공개물',
+      title: '[깐지] 포터Ⅱ(91더4616) 기존 공개물',
       summary: '판매완료 차량 글·영상 유지 vs 비공개/삭제',
       detail: '판매완료 후 신규 홍보는 멈췄으나 기존 유튜브·인스타·카페 글은 공개 상태'
     },
@@ -404,7 +404,7 @@
     },
     {
       id: 'car-79bo6455',
-      title: '[자동차] 79보6455 자동차검사',
+      title: '[자동차] 시보레 익스프레스(79보6455) 검사',
       summary: '검사기간 12/28 마감(D-9), 서울 vs 안성 예약',
       detail: '11/27 만료, 12/28 마감. 준비물 메리츠 가입증명서. 서울(구로 등) 또는 안성 중 선택'
     },
@@ -422,8 +422,8 @@
     },
     {
       id: 'comeback-porter-encar',
-      title: '[컴백] 포터Ⅱ 엔카 이용권',
-      summary: '804저5831 이용권 만료 약 26일 전(갱신 여부)',
+      title: '[컴백] 포터Ⅱ(804저5831) 엔카 이용권',
+      summary: '포터Ⅱ(804저5831) 이용권 만료 약 26일 전(갱신 여부)',
       detail: '1월 중순 전 갱신·재등록 여부 결정 필요'
     },
     {
@@ -479,14 +479,17 @@
     try { stored = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { stored = null; }
     if (!stored || stored.v !== DATA_VERSION || !Array.isArray(stored.items)) return base;
 
+    var baseById = {};
+    base.forEach(function (s) { baseById[s.id] = s; });
     var out = stored.items.filter(function (it) {
       return it && it.id && it.title;
     }).map(function (it) {
+      var seedItem = !it.custom ? baseById[String(it.id)] : null;
       return {
         id: String(it.id),
-        title: String(it.title),
-        summary: typeof it.summary === 'string' ? it.summary : '',
-        detail: typeof it.detail === 'string' ? it.detail : '',
+        title: seedItem ? seedItem.title : String(it.title),
+        summary: seedItem ? seedItem.summary : (typeof it.summary === 'string' ? it.summary : ''),
+        detail: seedItem ? seedItem.detail : (typeof it.detail === 'string' ? it.detail : ''),
         status: STATUSES.indexOf(it.status) >= 0 ? it.status : '',
         opinion: typeof it.opinion === 'string' ? it.opinion : '',
         writtenAt: it.writtenAt || null,
