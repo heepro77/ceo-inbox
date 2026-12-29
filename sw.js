@@ -1,5 +1,5 @@
 // 업무 의견 입력 — 오프라인 캐시 서비스 워커 (네트워크 우선, 실패 시 캐시)
-const CACHE = 'ceo-inbox-v1';
+const CACHE = 'ceo-inbox-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -13,19 +13,19 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {})
-  );
-  self.skipWaiting();
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(ASSETS.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
@@ -37,14 +37,16 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        }
         return res;
       })
       .catch(() =>
-        caches.match(req).then((hit) => {
+        caches.match(req, { ignoreSearch: true }).then((hit) => {
           if (hit) return hit;
-          if (req.mode === 'navigate') return caches.match('./index.html');
+          if (req.mode === 'navigate') return caches.match('./index.html', { ignoreSearch: true });
           return Response.error();
         })
       )

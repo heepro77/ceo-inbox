@@ -30,4 +30,7 @@
 
 ## 캐시
 
-`sw.js`의 `CACHE` 이름(`ceo-inbox-v1`)을 올리면 기기에 저장된 옛 버전이 교체됩니다.
+`sw.js`의 `CACHE` 이름(`ceo-inbox-v2`)을 올리면 기기에 저장된 옛 버전이 교체됩니다.
+
+## 오프라인 (2026-12-29 · ceo-inbox-v2)
+- 오프라인 배지(`오프라인 · 기기 저장본 표시 중`)를 띄우고, 저장하지 않은 편집 내용(초안)과 새 업무 작성 중 내용도 localStorage(`ceo-inbox:drafts:v1`·`ceo-inbox:newdraft:v1`)에 임시 저장해 앱을 다시 열어도 남습니다.
